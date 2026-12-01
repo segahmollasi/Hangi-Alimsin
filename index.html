@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hangi İslam Alimisin?</title>
+<style>
+:root{--bg1:#d8f3dc;--bg2:#b7e4c7;--card:#fff;--ink:#1b4332;--accent:#2d6a4f;--opt:#edf6f0;--muted:#52796f;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#081c15;--bg2:#1b4332;--card:#142d23;--ink:#d8f3dc;--accent:#52b788;--opt:#1f4435;--muted:#95d5b2}}
+:root[data-theme="dark"]{--bg1:#081c15;--bg2:#1b4332;--card:#142d23;--ink:#d8f3dc;--accent:#52b788;--opt:#1f4435;--muted:#95d5b2}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px;
+font-family:"Comic Sans MS","Chalkboard SE","Comic Neue",cursive,sans-serif;color:var(--ink);
+background:radial-gradient(circle at top,var(--bg1),var(--bg2)) fixed}
+.card{width:100%;max-width:520px;background:var(--card);border-radius:28px;padding:24px 20px;text-align:center;
+box-shadow:0 10px 0 rgba(0,0,0,.15);border:4px solid var(--ink);animation:pop .4s ease}
+@keyframes pop{from{transform:scale(.9) rotate(-2deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes bounce{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-14px) rotate(6deg)}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.big{font-size:84px;display:inline-block;animation:bounce 1.2s infinite}
+.spin{font-size:64px;display:inline-block;animation:spin 1.2s linear infinite}
+h1{font-size:26px;margin:8px 0}
+h2{font-size:20px;margin:16px 0}
+p{line-height:1.5;margin:8px 0}
+.muted{color:var(--muted);font-size:14px}
+.bar{height:14px;border-radius:99px;background:var(--opt);border:2px solid var(--ink);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.opt{display:block;width:100%;margin:10px 0;padding:14px;border:3px solid var(--ink);border-radius:16px;
+background:var(--opt);color:var(--ink);font:inherit;font-size:16px;cursor:pointer;box-shadow:0 4px 0 var(--ink);
+transition:transform .1s,box-shadow .1s}
+.opt:hover{transform:rotate(-1deg) scale(1.02)}
+.opt:active{transform:translateY(4px);box-shadow:0 0 0 var(--ink)}
+.go{background:var(--accent);color:#fff;font-size:18px}
+.tag{display:inline-block;padding:4px 12px;border-radius:99px;background:var(--accent);color:#fff;font-size:13px}
+</style>
+</head>
+<body>
+<main class="card" id="app"></main>
+
+<script>
+// 0:İbn-i Sina, 1:Farabi, 2:Gazali, 3:Biruni, 4:Harezmi, 5:İbn-i Heysem, 6:Cezeri, 7:Uluğ Bey, 8:Ali Kuşçu, 9:İbn-i Haldun, 10:Kindi, 11:Razi
+var S=[
+["🩺","İbn-i Sina","🌿","Şifa ve hikmet ustası","Tıptan felsefeye her konuya el atar, belirtiden köke inip pratik çözüm üretirsin."],
+["🎼","Farabi","🎶","Uyum ve medeniyet düşünürü","Müzik, mantık ve ideal toplum düzeni arasında bağ kurar, ortamı dengelemeyi seversin."],
+["🕯️","İmam Gazali","📖","Hakikat ve iç dünya yolcusu","Yüzeysel cevaplarla yetinmez, kalbi ve zihni derinlemesine sorgularsın."],
+["🧭","Biruni","🌍","Sınır tanımayan kâşif","Coğrafyadan astronomiye her şeyi merak eder, ölçüp gözlemlemeden inanmazsın."],
+["🧮","Harezmi","🔢","Düzen ve algoritma mimarı","Karmaşık problemleri adım adım kurallara böler, net ve sade bir yapı kurarsın."],
+["🔭","İbn-i Heysem","💡","Işık ve deney araştırmacısı","Gördüğün her şeyin nasıl çalıştığını deneyle test etmek istersin."],
+["⚙️","Cezeri","🤖","Mekanik ve mühendislik dehası","Fikri somut bir makineye ya da çalışan bir düzene dönüştürmekten keyif alırsın."],
+["🌌","Uluğ Bey","✨","Yıldızların hesaplayıcısı","Gece gökyüzünü izler, sabırla ölçüm yapar ve büyük resme bakarsın."],
+["📐","Ali Kuşçu","🗺️","Gökyüzü ve harita seyyahı","Bilgiyi yeni yerlere taşımayı, haritalar ve hesaplarla ufuk açmayı seversin."],
+["🏛️","İbn-i Haldun","📜","Toplum ve tarih gözlemcisi","Olayları tek başına değil, toplumun ve zamanın akışı içinde değerlendirirsin."],
+["✨","El-Kindi","💠","Çok yönlü filozof","Felsefe, optik, müzik ve sayılar arasında köprü kurmaktan çekinmezsin."],
+["⚗️","Er-Razi","🧪","Deney ve şifa araştırmacısı","Not tutar, karşılaştırır, deneme yanılmayla en sağlam sonuca ulaşmaya çalışırsın."]
+];
+var o=function(t,a,b){return{t:t,p:[a,b]}};
+var Q=[
+["Boş bir vaktinde en çok hangisi seni cezbeder?",[o("Gece gökyüzünü, yıldızları veya haritaları incelemek",3,7),o("Kendi kendine kalıp hayatın anlamı üzerine düşünmek",2,10),o("Karmaşık bir bulmacayı, sistemi ya da algoritmayı çözmek",4,6),o("İnsan bedenini, sağlığı ya da doğanın işleyişini araştırmak",0,11),o("Müzik, sanat ve toplum düzeni üzerine kafa yormak",1,9)]],
+["Bir problemle karşılaştığında ilk refleksin ne olur?",[o("Farklı kaynaklardan veri toplar, deneyip gözlemlerim",3,5),o("Adım adım, kural kural parçalara ayırıp net çözüm bulurum",4,6),o("Konunun köküne, felsefesine ve nedenine inerim",1,10),o("İç sesimi dinler, acele etmeden özünü kavramaya çalışırım",2,9),o("Belirtileri analiz edip pratik ve iyileştirici çözüm üretirim",0,11)]],
+["Seni en iyi tanımlayan çalışma tarzı hangisi?",[o("Sessiz, derin ve odaklanmış bir ortamda tek başıma ilerlemek",2,7),o("Farklı alanlar arasında gezmek, her şeyi birbirine bağlamak",3,10),o("Net kurallar, mantıksal adımlar ve düzenli yapı kurmak",4,8),o("Teoriyi pratiğe döküp somut bir faydaya dönüştürmek",0,6),o("Büyük resmi görüp kavramlar arasında bağ kurmak",1,9)]],
+["Arkadaş grubunda genelde hangi roldesin?",[o("Olayları soğukkanlı analiz edip mantıklı yol gösteren kişi",4,5),o("Derin sohbetler açan, bakış açısı değiştiren kişi",2,10),o("İlginç bilgiler, farklı kültürler ve keşifler paylaşan kişi",3,8),o("Herkesin derdine çare arayan, yardımcı olmayı seven kişi",0,11),o("Ortamı dengeleyen, uyumu ve ortak aklı sağlayan kişi",1,9)]],
+["Sence bilgi en çok ne işe yarar?",[o("Düzeni kurmaya ve karmaşayı sadeleştirmeye",4,6),o("İnsanı olgunlaştırmaya ve hakikate yaklaştırmaya",2,10),o("İnsanın sağlığına ve yaşam kalitesine dokunmaya",0,11),o("Dünyayı ve evreni daha iyi tanımaya",3,7),o("Toplumu ve düşünceyi daha uyumlu hâle getirmeye",1,9)]],
+["İdeal çalışma ortamın nasıl olurdu?",[o("Loş, sakin, dikkat dağıtıcısı az ve tamamen bana ait bir köşe",2,10),o("Kitapların, haritaların, notların ve gözlem araçlarının olduğu oda",3,8),o("Sade, düzenli, her şeyin yerli yerinde olduğu tertipli bir masa",4,7),o("Hem araştırma yapabileceğim hem uygulama deneyebileceğim atölye",6,5),o("Akustik olarak huzurlu, ilham veren, ferah bir mekân",1,11)]],
+["Yeni bir şehre gittiğinde ilk ne yaparsın?",[o("Şehir planını, sokak düzenini ve mimarisini incelerim",4,8),o("İnsanların kültürünü, dilini, tarihini ve coğrafyasını merak ederim",3,9),o("Şehirdeki huzurlu, sakin ve manevi atmosferi olan yerleri bulurum",2,10),o("Yerel mutfağı, şifalı bitkileri ve yaşam alışkanlıklarını gözlemlerim",0,11),o("Sanat, müzik ve fikir hayatının nerede aktığını araştırırım",1,5)]],
+["Bir tartışmada seni en çok ne ikna eder?",[o("Somut kanıt, ölçüm ve gözlem sonuçları",3,5),o("Tutarsızlığı olmayan, adım adım kanıtlanmış mantık zinciri",4,7),o("Kalbe ve vicdana hitap eden samimi bir içgörü",2,10),o("Gerçek hayatta işe yaradığının görülmesi",0,6),o("Hem aklı hem de ortak iyiliği gözeten dengeli bir yaklaşım",1,9)]],
+["Hangi cümle sana daha yakın geliyor?",[o("Bilmediğim bir şey kalmasın, her şeyi ölçüp keşfetmeliyim.",3,8),o("Karmaşık olan her şey basit kurallara indirgenebilir.",4,6),o("İnsan önce kendi iç dünyasını tanımalı.",2,10),o("Bilgi, insanın derdine derman oluyorsa değerlidir.",0,11),o("Erdemli bir hayat, akıl ve uyumla mümkündür.",1,9)]],
+["Bir kitap yazacak olsan konusu ne olurdu?",[o("Dünyanın şekli, uzak diyarlar ve doğa olayları",3,7),o("Zihni berraklaştıran, adım adım problem çözme yöntemleri",4,5),o("İnsanın kendini bulma yolculuğu ve kalp terbiyesi",2,10),o("Beden ve zihin sağlığını korumanın yolları",0,11),o("İdeal toplum düzeni, mutluluk ve müzik teorisi",1,9)]],
+["Zihnini dinlendirmek için ne yaparsın?",[o("Enstrüman dinlerim ya da melodiler üzerine düşünürüm",1,10),o("Sessizliğe çekilir, tefekkür ederim",2,7),o("Zeka oyunları, sudoku veya mantık bulmacaları çözerim",4,6),o("Doğada yürüyüş yapar, çevremi gözlemlerim",0,5),o("Belgesel izler, yeni coğrafyalar veya tarih okurum",3,8)]],
+["Bir projede ekip lideri olsan en çok neye dikkat edersin?",[o("İş bölümünün net ve hatasız planlanmasına",4,6),o("Ekip içi uyuma, adalete ve ortak vizyona",1,9),o("Herkesin niyetinin sağlam ve motivasyonunun samimi olmasına",2,10),o("Verilerin doğruluğuna ve objektif değerlendirmeye",3,7),o("Ortaya çıkan işin somut, uygulanabilir ve faydalı olmasına",0,11)]],
+["Seni en çok ne yorar?",[o("Kuralsızlık, dağınıklık ve belirsizlik",4,7),o("Yüzeysel sohbetler ve gürültülü kalabalıklar",2,10),o("Merak etmeyen, araştırmadan ezbere konuşan insanlar",3,5),o("Teoride kalıp hiçbir işe yaramayan uzun tartışmalar",0,6),o("Uyumsuzluk, kabalık ve estetikten uzak ortamlar",1,8)]],
+["Zaman makinen olsa hangi ana gitmek isterdin?",[o("Bilinmeyen kıtaların ve gökyüzünün ilk kez haritalandığı anlara",3,8),o("Büyük kütüphanelerde yeni hesaplama yöntemlerinin bulunduğu günlere",4,7),o("Kadim filozofların ve müzisyenlerin toplandığı meclislere",1,10),o("İnsanın kendini sorguladığı sessiz bir inziva dönemine",2,9),o("İlk büyük hastanelerin ve tıp okullarının kurulduğu zamana",0,11)]],
+["Hayat felsefeni tek kelimeyle özetlesen hangisi olurdu?",[o("Keşif",3,8),o("Düzen",4,6),o("Hakikat",2,10),o("Şifa",0,11),o("Uyum",1,9)]]
+];
+var app=document.getElementById("app"),i=0,skor=[];
+function reset(){i=0;skor=S.map(function(){return 0});intro()}
+function intro(){
+ app.innerHTML='<div class="big">📜</div><h1>Hangi İslam Âlimisin?</h1><p>15 soruluk keyifli bir karakter testi. Merakın, düzenin ve düşünce tarzın seni hangi âlime yaklaştırıyor?</p><button class="opt go" id="b">Teste Başla ✨</button>';
+ document.getElementById("b").onclick=ask;
+}
+function ask(){
+ if(i>=Q.length)return bitir();
+ var q=Q[i];
+ app.innerHTML='<div class="bar"><i style="width:'+(i/Q.length*100)+'%"></i></div><p class="muted">Soru '+(i+1)+' / '+Q.length+'</p><h2>'+q[0]+'</h2><div id="ops"></div>';
+ var box=document.getElementById("ops");
+ q[1].forEach(function(x){
+  var b=document.createElement("button");b.className="opt";b.textContent=x.t;
+  b.onclick=function(){x.p.forEach(function(s){skor[s]++});i++;ask()};
+  box.appendChild(b);
+ });
+}
+function bitir(){
+ var msg=["Kütüphane rafları taranıyor…","Yıldız haritaları ve notlar inceleniyor…","Düşünce çizgin hesaplanıyor…","Âlim profilin hazırlandı…"],k=0;
+ app.innerHTML='<div class="spin">🧭</div><h2 id="m">'+msg[0]+'</h2>';
+ var t=setInterval(function(){k++;if(k<msg.length){document.getElementById("m").textContent=msg[k]}else{clearInterval(t);sonuc()}},700);
+}
+function sonuc(){
+ var idx=S.map(function(_,n){return n}).sort(function(a,b){return skor[b]-skor[a]});
+ var r=S[idx[0]],g=S[idx[1]];
+ app.innerHTML='<div class="big">'+r[0]+'</div><p class="tag">Sana En Yakın Âlim</p><h1>'+r[1]+'</h1><h2>'+r[3]+'</h2><p>'+r[4]+'</p><p class="muted">İkinci güçlü eşleşme: '+g[1]+' '+g[0]+'</p><button class="opt go" id="b">Tekrar Çöz 🔁</button>';
+ document.getElementById("b").onclick=reset;
+}
+reset();
+</script>
+</body>
+</html>

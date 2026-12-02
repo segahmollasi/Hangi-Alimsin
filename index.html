@@ -32,6 +32,8 @@ transition:transform .1s,box-shadow .1s}
 .opt:hover{transform:rotate(-1deg) scale(1.02)}
 .opt:active{transform:translateY(4px);box-shadow:0 0 0 var(--ink)}
 .opt[aria-pressed="true"]{background:var(--accent);color:#fff;transform:translateY(2px);box-shadow:0 2px 0 var(--ink)}
+.opt[data-n]{position:relative}
+.opt[data-n]::before{content:attr(data-n);position:absolute;top:-10px;left:-10px;width:26px;height:26px;line-height:22px;border-radius:50%;background:var(--card);color:var(--ink);border:2px solid var(--ink);font-size:14px;font-weight:700}
 .opt:disabled{opacity:.5;cursor:not-allowed;transform:none}
 .go{background:var(--accent);color:#fff;font-size:18px}
 .nav{display:flex;gap:10px}
@@ -60,7 +62,7 @@ var S=[
 ["✨","El-Kindi","💠","Çok yönlü filozof","Felsefe, optik, müzik ve sayılar arasında köprü kurmaktan çekinmezsin."],
 ["⚗️","Ebû Bekir er-Râzî","🧪","Deney ve şifa araştırmacısı","Not tutar, karşılaştırır, deneme yanılmayla en sağlam sonuca ulaşmaya çalışırsın."]
 ];
-// Her şık ilk âlime 2, varsa ikinci âlime 1 puan verir.
+// Her şık ilk âlime 2, varsa ikinci âlime 1 puan verir; sorunun puanı seçim sırasına göre azalan paylarla bölünür.
 var o=function(t,a,b){return{t:t,p:b==null?[a]:[a,b]}};
 var Q=[
 ["Boş bir vaktinde en çok hangisi seni cezbeder?",[o("Gece gökyüzünü, yıldızları veya haritaları incelemek",7,8),o("Kendi kendine kalıp hayatın anlamı üzerine düşünmek",2,10),o("Karmaşık bir bulmacayı, sistemi ya da algoritmayı çözmek",4,6),o("İnsan bedenini, sağlığı ya da doğanın işleyişini araştırmak",0,11),o("Müzik, sanat ve toplum düzeni üzerine kafa yormak",1,9)]],
@@ -79,36 +81,42 @@ var Q=[
 ["Zaman makinen olsa hangi ana gitmek isterdin?",[o("Bilinmeyen kıtaların ve gökyüzünün ilk kez haritalandığı anlara",7,3),o("Büyük kütüphanelerde yeni hesaplama yöntemlerinin bulunduğu günlere",4,8),o("Kadim filozofların ve müzisyenlerin toplandığı meclislere",10,1),o("İnsanın kendini sorguladığı sessiz bir inziva dönemine",9,2),o("İlk büyük hastanelerin ve tıp okullarının kurulduğu zamana",11,0)]],
 ["Hayat felsefeni tek kelimeyle özetlesen hangisi olurdu?",[o("Keşif",3,8),o("Düzen",4,6),o("Hakikat",10,2),o("Şifa",0,11),o("Uyum",1,9)]]
 ];
-var app=document.getElementById("app"),i=0,cevap=[];
-function reset(){i=0;cevap=Q.map(function(){return[]});intro()}
+var app=document.getElementById("app"),i=0,cevap=[],dizi=[];
+// Şıklar her çözümde karışık sırayla gösterilir; yoksa hep üstteki şıkkın âlimi ilk tıklanan olur.
+function karistir(q){var a=q[1].map(function(_,n){return n}),j,r,t;for(j=a.length-1;j>0;j--){r=Math.floor(Math.random()*(j+1));t=a[j];a[j]=a[r];a[r]=t}return a}
+function reset(){i=0;cevap=Q.map(function(){return[]});dizi=Q.map(karistir);intro()}
 function intro(){
- app.innerHTML='<div class="big">📜</div><h1>Hangi İslam Âlimisin?</h1><p>15 soruluk keyifli bir karakter testi. Merakın, düzenin ve düşünce tarzın seni hangi âlime yaklaştırıyor?</p><button class="opt go" id="b">Teste Başla ✨</button>';
+ app.innerHTML='<div class="big">📜</div><h1>Hangi İslam Âlimisin?</h1><p>15 soruluk keyifli bir karakter testi. Merakın, düzenin ve düşünce tarzın seni hangi âlime yaklaştırıyor?</p><p class="muted">Her soruda birden fazla şık seçebilirsin. Seçim sıran önemli: ilk seçtiğin en çok, sonrakiler sırayla biraz daha az puan getirir.</p><button class="opt go" id="b">Teste Başla ✨</button>';
  document.getElementById("b").onclick=ask;
 }
 function ask(){
  if(i>=Q.length)return bitir();
  var q=Q[i],sec=cevap[i],son=i==Q.length-1;
- app.innerHTML='<div class="bar"><i style="width:'+(i/Q.length*100)+'%"></i></div><p class="muted">Soru '+(i+1)+' / '+Q.length+'</p><h2>'+q[0]+'</h2><p class="muted">Sana uyan her şıkkı seçebilirsin.</p><div id="ops"></div><div class="nav">'+(i?'<button class="opt" id="g">← Geri</button>':'')+'<button class="opt go" id="d">'+(son?'Sonucu Gör ✨':'Devam →')+'</button></div>';
- var box=document.getElementById("ops"),d=document.getElementById("d"),g=document.getElementById("g");
- d.disabled=!sec.length;
- q[1].forEach(function(x,n){
-  var b=document.createElement("button");b.className="opt";b.textContent=x.t;
-  b.setAttribute("aria-pressed",sec.indexOf(n)>-1);
-  b.onclick=function(){var k=sec.indexOf(n);if(k>-1)sec.splice(k,1);else sec.push(n);b.setAttribute("aria-pressed",k<0);d.disabled=!sec.length};
-  box.appendChild(b);
+ app.innerHTML='<div class="bar"><i style="width:'+(i/Q.length*100)+'%"></i></div><p class="muted">Soru '+(i+1)+' / '+Q.length+'</p><h2>'+q[0]+'</h2><p class="muted">Sana uyan her şıkkı seçebilirsin. İlk seçtiğin en ağır basar.</p><div id="ops"></div><div class="nav">'+(i?'<button class="opt" id="g">← Geri</button>':'')+'<button class="opt go" id="d">'+(son?'Sonucu Gör ✨':'Devam →')+'</button></div>';
+ var box=document.getElementById("ops"),d=document.getElementById("d"),g=document.getElementById("g"),bs=[];
+ function ciz(){
+  bs.forEach(function(b,n){var k=sec.indexOf(n);b.setAttribute("aria-pressed",k>-1);if(k>-1)b.setAttribute("data-n",k+1);else b.removeAttribute("data-n")});
+  d.disabled=!sec.length;
+ }
+ dizi[i].forEach(function(n){
+  var b=document.createElement("button");b.className="opt";b.textContent=q[1][n].t;
+  b.onclick=function(){var k=sec.indexOf(n);if(k>-1)sec.splice(k,1);else sec.push(n);ciz()};
+  box.appendChild(b);bs[n]=b;
  });
+ ciz();
  d.onclick=function(){i++;ask()};
  if(g)g.onclick=function(){i--;ask()};
 }
 function puanla(){
  var skor=S.map(function(){return 0}),maks=S.map(function(){return 0}),ana=S.map(function(){return 0});
  Q.forEach(function(q,n){
-  var enIyi=S.map(function(){return 0}),sec=cevap[n];
+  var enIyi=S.map(function(){return 0}),sec=cevap[n],L=q[1].length,top=sec.length*L-sec.length*(sec.length-1)/2;
   q[1].forEach(function(x,m){
+   var k=sec.indexOf(m),pay=k>-1?(L-k)/top:0;
    x.p.forEach(function(s,j){
     var w=2-j;
     if(w>enIyi[s])enIyi[s]=w;
-    if(sec.indexOf(m)>-1){skor[s]+=w/sec.length;if(!j)ana[s]+=1/sec.length}
+    skor[s]+=w*pay;if(!j)ana[s]+=pay;
    });
   });
   enIyi.forEach(function(w,s){maks[s]+=w});
